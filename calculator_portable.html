@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium SOLID Calculator - Fixed</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --accent-color: #38bdf8;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --btn-bg: rgba(255, 255, 255, 0.03);
+            --btn-hover: rgba(255, 255, 255, 0.08);
+            --op-color: #38bdf8;
+            --equal-bg: linear-gradient(135deg, #38bdf8, #818cf8);
+            --font-main: 'Outfit', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .background-blobs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        .blob {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: move 20s infinite alternate;
+        }
+
+        .blob-1 {
+            background: #3b82f6;
+            top: -50px;
+            left: -50px;
+        }
+
+        .blob-2 {
+            background: #8b5cf6;
+            bottom: -50px;
+            right: -50px;
+            animation-delay: -5s;
+        }
+
+        .blob-3 {
+            background: #0ea5e9;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -10s;
+        }
+
+        @keyframes move {
+            from {
+                transform: translate(0, 0);
+            }
+
+            to {
+                transform: translate(100px, 100px);
+            }
+        }
+
+        .calculator-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 2rem;
+            width: 360px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .calculator-glass:hover {
+            transform: translateY(-5px);
+        }
+
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .calc-header h1 {
+            font-weight: 600;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .led-status {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        .display-area {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: right;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .previous-operand {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            min-height: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .current-operand {
+            color: var(--text-primary);
+            font-size: 2.5rem;
+            font-weight: 400;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+            background: var(--btn-bg);
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            font-family: inherit;
+            border-radius: 16px;
+            padding: 1rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        button:hover {
+            background: var(--btn-hover);
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .span-two {
+            grid-column: span 2;
+        }
+
+        .btn-op {
+            color: var(--op-color);
+            font-weight: 600;
+        }
+
+        .btn-alt {
+            color: #f43f5e;
+        }
+
+        .btn-equals {
+            background: var(--equal-bg);
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn-equals:hover {
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="calculator-container">
+        <div class="calculator-glass">
+            <header class="calc-header">
+                <h1>Calc.</h1>
+                <div class="led-status"></div>
+            </header>
+
+            <section class="display-area">
+                <div id="previous-operand" class="previous-operand"></div>
+                <div id="current-operand" class="current-operand">0</div>
+            </section>
+
+            <section class="keypad">
+                <button data-all-clear class="span-two btn-alt">AC</button>
+                <button data-delete class="btn-alt">DEL</button>
+                <button data-operation="/" class="btn-op">÷</button>
+
+                <button data-number>7</button>
+                <button data-number>8</button>
+                <button data-number>9</button>
+                <button data-operation="*" class="btn-op">×</button>
+
+                <button data-number>4</button>
+                <button data-number>5</button>
+                <button data-number>6</button>
+                <button data-operation="-" class="btn-op">−</button>
+
+                <button data-number>1</button>
+                <button data-number>2</button>
+                <button data-number>3</button>
+                <button data-operation="+" class="btn-op">+</button>
+
+                <button data-number>0</button>
+                <button data-number>.</button>
+                <button data-equals class="span-two btn-equals">=</button>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        class Operation {
+            execute(a, b) { throw new Error("Implemented in subclasses"); }
+        }
+        class AddOperation extends Operation { execute(a, b) { return a + b; } }
+        class SubtractOperation extends Operation { execute(a, b) { return a - b; } }
+        class MultiplyOperation extends Operation { execute(a, b) { return a * b; } }
+        class DivideOperation extends Operation { execute(a, b) { return b === 0 ? "Error" : a / b; } }
+
+        const OperationsRegistry = {
+            '+': new AddOperation(),
+            '-': new SubtractOperation(),
+            '*': new MultiplyOperation(),
+            '/': new DivideOperation(),
+        };
+
+        class Calculator {
+            constructor() { this.clear(); }
+            clear() { this.currentOperand = '0'; this.previousOperand = ''; this.operation = undefined; }
+            delete() {
+                if (this.currentOperand === '0') return;
+                this.currentOperand = this.currentOperand.toString().slice(0, -1);
+                if (this.currentOperand === '') this.currentOperand = '0';
+            }
+            appendNumber(number) {
+                if (number === '.' && this.currentOperand.includes('.')) return;
+                if (this.currentOperand === '0' && number !== '.') {
+                    this.currentOperand = number.toString();
+                } else {
+                    this.currentOperand = this.currentOperand.toString() + number.toString();
+                }
+            }
+            chooseOperation(operation) {
+                if (this.currentOperand === '') return;
+                if (this.previousOperand !== '') this.compute();
+                this.operation = operation;
+                this.previousOperand = this.currentOperand;
+                this.currentOperand = '';
+            }
+            compute() {
+                const prev = parseFloat(this.previousOperand);
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(prev) || isNaN(current)) return;
+                const strategy = OperationsRegistry[this.operation];
+                if (!strategy) return;
+                this.currentOperand = strategy.execute(prev, current).toString();
+                this.operation = undefined;
+                this.previousOperand = '';
+            }
+            getDisplayNumber(number) {
+                if (number === "Error") return "Error";
+                const stringNumber = number.toString();
+                const integerDigits = parseFloat(stringNumber.split('.')[0]);
+                const decimalDigits = stringNumber.split('.')[1];
+                let integerDisplay = isNaN(integerDigits) ? '' : integerDigits.toLocaleString('en', { maximumFractionDigits: 0 });
+                return decimalDigits != null ? `${integerDisplay}.${decimalDigits}` : integerDisplay;
+            }
+        }
+
+        class UIController {
+            constructor(prevEl, currEl) { this.prevEl = prevEl; this.currEl = currEl; }
+            update(calc) {
+                this.currEl.innerText = calc.getDisplayNumber(calc.currentOperand);
+                if (calc.operation != null) {
+                    const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+                    this.prevEl.innerText = `${calc.getDisplayNumber(calc.previousOperand)} ${symbols[calc.operation] || calc.operation}`;
+                } else { this.prevEl.innerText = ''; }
+            }
+            flash() {
+                const led = document.querySelector('.led-status');
+                if (led) {
+                    led.style.background = '#38bdf8';
+                    led.style.boxShadow = '0 0 15px #38bdf8';
+                    setTimeout(() => {
+                        led.style.background = '#22c55e';
+                        led.style.boxShadow = '0 0 10px #22c55e';
+                    }, 150);
+                }
+            }
+        }
+
+        const calc = new Calculator();
+        const ui = new UIController(document.querySelector('#previous-operand'), document.querySelector('#current-operand'));
+
+        document.querySelectorAll('[data-number]').forEach(btn => {
+            btn.addEventListener('click', () => { calc.appendNumber(btn.innerText); ui.update(calc); ui.flash(); });
+        });
+        document.querySelectorAll('[data-operation]').forEach(btn => {
+            btn.addEventListener('click', () => { calc.chooseOperation(btn.getAttribute('data-operation')); ui.update(calc); ui.flash(); });
+        });
+        document.querySelector('[data-equals]').addEventListener('click', () => { calc.compute(); ui.update(calc); ui.flash(); });
+        document.querySelector('[data-all-clear]').addEventListener('click', () => { calc.clear(); ui.update(calc); ui.flash(); });
+        document.querySelector('[data-delete]').addEventListener('click', () => { calc.delete(); ui.update(calc); ui.flash(); });
+    </script>
+</body>
+
+</html>
